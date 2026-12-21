@@ -62,6 +62,12 @@ tracks the published minimatch advisory. Passing `--audit-level=high` is not a c
 audit. This delivery changes no dependency, scanner configuration, permission,
 provider/model default, storage schema, or deployed service.
 
+> Update, 21 December 2026: this audit result no longer holds. Newer advisories
+> raised the locked dev tools to two critical and five moderate findings, so
+> `--audit-level=high` failed. The lockfile update for
+> [#54](https://github.com/aaron-seq/GenAI-Browser-Tool/issues/54) brings
+> `npm audit` back to zero findings.
+
 Browser tests load the unpacked extension and intercept fixture/provider traffic;
 the race harness delays delivery after the real worker responds. Two-context
 settings tests hold writes but use native Chrome reads/persistence. No live-provider,
