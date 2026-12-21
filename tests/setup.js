@@ -29,6 +29,7 @@ const mockChrome = {
       hasListener: vi.fn(),
     },
     onInstalled: { addListener: vi.fn() },
+    onStartup: { addListener: vi.fn() },
     sendMessage: vi.fn(),
     getURL: vi.fn(path => `chrome-extension://mock-extension-id/${path}`),
     openOptionsPage: vi.fn(),
@@ -41,12 +42,14 @@ const mockChrome = {
       set: vi.fn().mockResolvedValue(undefined),
       remove: vi.fn().mockResolvedValue(undefined),
       clear: vi.fn().mockResolvedValue(undefined),
+      setAccessLevel: vi.fn().mockResolvedValue(undefined),
     },
     sync: {
       get: vi.fn().mockResolvedValue({}),
       set: vi.fn().mockResolvedValue(undefined),
       remove: vi.fn().mockResolvedValue(undefined),
       clear: vi.fn().mockResolvedValue(undefined),
+      setAccessLevel: vi.fn().mockResolvedValue(undefined),
     },
   },
   tabs: {

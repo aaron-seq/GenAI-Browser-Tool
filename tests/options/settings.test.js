@@ -59,7 +59,14 @@ function lastSaved() {
 function forwardToWorker(message) {
   const handler = chrome.runtime.onMessage.addListener.mock.calls.at(-1)[0];
   return new Promise(resolve => {
-    handler(message, { id: 'mock-extension-id' }, resolve);
+    handler(
+      message,
+      {
+        id: 'mock-extension-id',
+        url: 'chrome-extension://mock-extension-id/options.html',
+      },
+      resolve
+    );
   });
 }
 
