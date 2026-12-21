@@ -35,7 +35,25 @@ describe('popup rendering', () => {
       expect(html).toContain('<li>first</li>');
     });
 
-    it('closes a list before a paragraph and starts a new list after it', () => { const html = renderMarkdown(['- first', '- second', '', 'Paragraph', '- third'].join(String.fromCharCode(10))); expect(html.match(/<ul>/g)).toHaveLength(2); expect(html).toContain('</ul><br><br>Paragraph<br><ul>'); }); it('closes a list before a heading and starts a new list after it', () => { const html = renderMarkdown(['- one', '## Next', '- two'].join(String.fromCharCode(10))); expect(html.match(/<ul>/g)).toHaveLength(2); expect(html).toContain('</ul><br>## Next<br><ul>'); }); it('closes a list before a table line', () => { const html = renderMarkdown(['- one', '| a | b |', '- two'].join(String.fromCharCode(10))); expect(html.match(/<ul>/g)).toHaveLength(2); expect(html).toContain('</ul><br>| a | b |<br><ul>'); }); it('renders bold and inline code', () => {
+    it('closes a list before a paragraph and starts a new list after it', () => {
+      const html = renderMarkdown(['- first', '- second', '', 'Paragraph', '- third'].join(String.fromCharCode(10)));
+      expect(html.match(/<ul>/g)).toHaveLength(2);
+      expect(html).toContain('</ul><br><br>Paragraph<br><ul>');
+    });
+
+    it('closes a list before a heading and starts a new list after it', () => {
+      const html = renderMarkdown(['- one', '## Next', '- two'].join(String.fromCharCode(10)));
+      expect(html.match(/<ul>/g)).toHaveLength(2);
+      expect(html).toContain('</ul><br>## Next<br><ul>');
+    });
+
+    it('closes a list before a table line', () => {
+      const html = renderMarkdown(['- one', '| a | b |', '- two'].join(String.fromCharCode(10)));
+      expect(html.match(/<ul>/g)).toHaveLength(2);
+      expect(html).toContain('</ul><br>| a | b |<br><ul>');
+    });
+
+    it('renders bold and inline code', () => {
       expect(renderMarkdown('**bold**')).toContain('<strong>bold</strong>');
       expect(renderMarkdown('`code`')).toContain('<code>code</code>');
     });
