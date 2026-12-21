@@ -17,6 +17,13 @@ import {
 
 const STORAGE_KEY = 'user_preferences';
 
+/** @param {string} preferredProvider */
+function effectiveProvider(preferredProvider) {
+  return Object.hasOwn(PROVIDERS, preferredProvider)
+    ? preferredProvider
+    : 'anthropic';
+}
+
 /**
  * API keys live in `chrome.storage.sync`, which syncs to the user's Google
  * account and is readable by anything running in the extension's own context.
@@ -154,9 +161,7 @@ export class ConfigurationManager {
    */
   async createAIClient() {
     const settings = await this.getUserPreferences();
-    const provider = Object.hasOwn(PROVIDERS, settings.preferredProvider)
-      ? settings.preferredProvider
-      : 'anthropic';
+    const provider = effectiveProvider(settings.preferredProvider);
     return new AIClient({
       provider,
       apiKey: settings.apiKeys[provider],
@@ -171,14 +176,15 @@ export class ConfigurationManager {
    */
   async getProviderStatus() {
     const settings = await this.getUserPreferences();
+    const provider = effectiveProvider(settings.preferredProvider);
     /** @type {Record<string, boolean>} */
     const providers = {};
     for (const id of PROVIDER_IDS) {
       providers[id] = Boolean(settings.apiKeys[id]);
     }
     return {
-      provider: settings.preferredProvider,
-      configured: Boolean(settings.apiKeys[settings.preferredProvider]),
+      provider,
+      configured: providers[provider] ?? false,
       providers,
     };
   }

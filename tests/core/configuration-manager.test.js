@@ -332,6 +332,40 @@ describe('ConfigurationManager', () => {
   });
 
   describe('getProviderStatus', () => {
+    it.each(['anthropic', 'openai', 'gemini', 'unknown-provider'])(
+      'reports the provider used by the client for %s',
+      async storedProvider => {
+        const provider =
+          storedProvider === 'unknown-provider' ? 'anthropic' : storedProvider;
+        givenStorage({
+          preferredProvider: storedProvider,
+          apiKeys: { [provider]: 'fixture-key' },
+        });
+
+        const client = await configManager.createAIClient();
+        expect(client.provider).toBe(provider);
+        await expect(configManager.getProviderStatus()).resolves.toMatchObject({
+          provider: client.provider,
+          configured: true,
+        });
+      }
+    );
+
+    it('reports an unconfigured fallback when its key is missing', async () => {
+      givenStorage({
+        preferredProvider: 'unknown-provider',
+        apiKeys: { openai: 'fixture-key' },
+      });
+
+      await expect(configManager.getProviderStatus()).resolves.toMatchObject({
+        provider: 'anthropic',
+        configured: false,
+      });
+      await expect(configManager.createAIClient()).rejects.toMatchObject({
+        code: 'MISSING_API_KEY',
+      });
+    });
+
     it('reports which providers are configured', async () => {
       chrome.storage.sync.get.mockResolvedValue({
         user_preferences: {
