@@ -26,7 +26,7 @@ export class NotificationManager {
       type: 'basic',
       iconUrl: chrome.runtime.getURL(ICON_PATH),
       title,
-      message
+      message,
     });
   }
 }
