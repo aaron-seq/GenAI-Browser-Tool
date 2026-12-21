@@ -867,7 +867,9 @@ export function renderMarkdown(text) {
   if (!text) return '';
   return escapeHtml(text)
     .replace(/^[-*]\s+(.*)$/gm, '<li>$1</li>')
-    .replace(/(<li>[\s\S]*<\/li>)/, '<ul>$1</ul>')
+    .replace(/(?:<li>.*<\/li>
+?)+/g, (match) => `<ul>${match.trim()}</ul>
+`)
     .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
     .replace(/`(.+?)`/g, '<code>$1</code>')
     .replace(/\n/g, '<br>');
