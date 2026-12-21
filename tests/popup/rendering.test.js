@@ -53,6 +53,18 @@ describe('popup rendering', () => {
       expect(html).toContain('</ul><br>| a | b |<br><ul>');
     });
 
+    it('closes a list at a blank line', () => {
+      const html = renderMarkdown(['- one', '', '- two'].join(String.fromCharCode(10)));
+      expect(html.match(/<ul>/g)).toHaveLength(2);
+      expect(html).toContain('</ul><br><br><ul>');
+    });
+
+    it('closes a list before a blockquote line', () => {
+      const html = renderMarkdown(['- one', '> quote', '- two'].join(String.fromCharCode(10)));
+      expect(html.match(/<ul>/g)).toHaveLength(2);
+      expect(html).toContain('</ul><br>&gt; quote<br><ul>');
+    });
+
     it('renders bold and inline code', () => {
       expect(renderMarkdown('**bold**')).toContain('<strong>bold</strong>');
       expect(renderMarkdown('`code`')).toContain('<code>code</code>');
