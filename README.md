@@ -1,5 +1,7 @@
 # GenAI Browser Tool
 
+[![CI](https://github.com/aaron-seq/GenAI-Browser-Tool/actions/workflows/ci.yml/badge.svg)](https://github.com/aaron-seq/GenAI-Browser-Tool/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 Read a page, ask questions with source passages, and turn it into a study guide
 or quiz. This Chrome 116+ extension uses the AI provider and key you choose.
 Page text goes directly to that provider; there is no application server or telemetry.
