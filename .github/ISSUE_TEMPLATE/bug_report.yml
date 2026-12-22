@@ -1,0 +1,50 @@
+name: Bug report
+description: Report a problem with GenAI Browser Tool
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to fill out this bug report!
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Describe the bug and what you expected to happen instead.
+      placeholder: Tell us what you see!
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: How can we reproduce this bug?
+      placeholder: |
+        1. Open the extension on...
+        2. Click...
+        3. See error
+    validations:
+      required: true
+  - type: input
+    id: extension-version
+    attributes:
+      label: Extension version
+      description: The version shown in chrome://extensions for GenAI Browser Tool.
+      placeholder: e.g. 1.0.0
+    validations:
+      required: true
+  - type: input
+    id: chrome-version
+    attributes:
+      label: Chrome version
+      description: Your Chrome version, from chrome://version.
+      placeholder: e.g. 131.0.6778.86
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Console logs
+      description: Any relevant errors from the extension or page console. Please remove anything sensitive before posting.
+      render: shell
