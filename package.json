@@ -11,7 +11,7 @@
     "benchmark:retrieval": "node .github/scripts/benchmark-retrieval.mjs",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
-    "format": "prettier --write \"**/*.{js,ts,json,css,html,md}\"",
+    "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "tsc --noEmit",
     "verify": "npm run lint && npm run format:check && npm run typecheck && npm run test",
