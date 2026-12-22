@@ -659,7 +659,7 @@ class BackgroundService {
       .then(async () => {
         const settings = await this.configManager.getUserPreferences();
         await new Promise((resolve, reject) => {
-          // Promise-based removal is Chrome 123+; the extension supports 116+.
+          // The callback form reports failures through chrome.runtime.lastError.
           chrome.contextMenus.removeAll(() => {
             const error = chrome.runtime.lastError;
             if (error) reject(new Error(error.message));

@@ -8,7 +8,7 @@ Fork the repository, clone your fork, and create a short-lived branch from curre
 
 ## Development Setup
 
-Use Node >=20.19, npm >=10, and Chrome >=116. Run `npm ci` to install
+Use Node >=20.19, npm >=10, and Chrome >=140. Run `npm ci` to install
 development tools and prepare Git hooks. Provider keys and model overrides belong
 in the extension's options page, not an `.env` file.
 

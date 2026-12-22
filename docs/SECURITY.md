@@ -69,7 +69,8 @@ Keys live in `chrome.storage.sync.user_preferences.apiKeys`.
 **They are not encrypted at the API level** and sync with the browser profile.
 At every worker start the extension limits `storage.sync` and `storage.local`
 to trusted extension contexts, so the content script it runs on web pages
-cannot read them. The worker answers messages only from the extension's own
+cannot read them. Chrome applies this limit to sync and local storage from
+version 140, which is why the extension requires Chrome 140 or later. The worker answers messages only from the extension's own
 pages (popup, workspace and options), checked by the sender's URL and origin.
 `GET_USER_PREFERENCES` does not return keys; settings updates from the options
 page still return the saved object, keys included, to that page. If the browser

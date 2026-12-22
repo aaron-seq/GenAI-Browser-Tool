@@ -67,7 +67,7 @@
     ]
   },
   "browserslist": [
-    "Chrome >= 116"
+    "Chrome >= 140"
   ],
   "files": [
     "background.js",
