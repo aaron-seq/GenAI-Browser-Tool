@@ -4,7 +4,7 @@
 
 Fork the repository, clone your fork, and create a short-lived branch from current
 `main`. The extension loads directly from the repository root; see the
-[installation guide](README.md#start-here).
+[installation guide](README.md#install).
 
 ## Development Setup
 
