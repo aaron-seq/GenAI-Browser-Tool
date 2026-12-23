@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Replace the four extension icons, which held base64 text instead of images,
+  with PNGs of the popup's open-book mark, and decode each one in the unit tests.
 - Serialize Settings and popup writes in the worker, including first-run defaults
   and confirmed resets, to preserve overlapping edits (#46).
 - Keep delayed extraction, analysis, links, and saved chat scoped to the current
@@ -224,6 +226,8 @@ providers that returned hardcoded strings.
   directory that does not exist in the repository.
 - **Notifications never appeared.** `iconUrl: 'icon.png'` does not resolve to a
   packaged file, so Chrome silently dropped every notification.
+  (Correction: the path was fixed here, but the file it points to was not a valid
+  image until the icon fix listed under Unreleased.)
 - The content script injected `popup.css` into every page visited.
 - `manifest.json` declared an `offscreen` key, which is not a manifest key —
   offscreen documents are created via `chrome.offscreen.createDocument()`, which
