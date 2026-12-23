@@ -19,6 +19,8 @@
  * @property {(key: string) => Record<string, string>} headers
  * @property {(system: string, user: string, model: string, maxTokens: number) => any} body
  * @property {(data: any) => string} parse
+ * @property {(data: any) => boolean} cutOff  True when the provider says the
+ *   reply stopped at a length limit instead of at its natural end.
  */
 
 /** @type {Record<string, ProviderSpec>} */
@@ -47,6 +49,10 @@ export const PROVIDERS = {
       if (!block) throw new Error('Anthropic response contained no text block');
       return block.text;
     },
+    cutOff: data =>
+      ['max_tokens', 'model_context_window_exceeded'].includes(
+        data.stop_reason
+      ),
   },
 
   openai: {
@@ -69,6 +75,7 @@ export const PROVIDERS = {
         throw new Error('OpenAI response contained no message content');
       return text;
     },
+    cutOff: data => data.choices?.[0]?.finish_reason === 'length',
   },
 
   gemini: {
@@ -88,8 +95,18 @@ export const PROVIDERS = {
       if (!text) throw new Error('Gemini response contained no candidate text');
       return text;
     },
+    cutOff: data =>
+      ['MAX_TOKENS', 'CONTINUATION'].includes(
+        data.candidates?.[0]?.finishReason
+      ),
   },
 };
+
+/**
+ * @typedef {Object} Completion
+ * @property {string} text
+ * @property {boolean} cutOff  The reply hit a length limit, so its end is missing.
+ */
 
 /** Provider ids in the order they appear in the options page. */
 export const PROVIDER_IDS = Object.keys(PROVIDERS);
@@ -165,12 +182,14 @@ export class AIClient {
   }
 
   /**
-   * Send one completion request and return the model's text.
+   * Send one completion request and return the model's text, with whether the
+   * provider cut it off. Callers must pass `cutOff` on: a reply that stops
+   * mid-sentence is otherwise indistinguishable from a finished one.
    *
    * @param {string} systemPrompt
    * @param {string} userPrompt
    * @param {number} [maxTokens]
-   * @returns {Promise<string>}
+   * @returns {Promise<Completion>}
    */
   async complete(systemPrompt, userPrompt, maxTokens = 1024) {
     const body = JSON.stringify(
@@ -180,7 +199,7 @@ export class AIClient {
     for (let attempt = 0; ; attempt++) {
       const outcome = await this.attempt(body);
 
-      if (outcome.ok) return outcome.text;
+      if (outcome.ok) return { text: outcome.text, cutOff: outcome.cutOff };
       if (!outcome.retryable || attempt >= this.maxRetries) throw outcome.error;
 
       await sleep(backoffDelay(attempt, outcome.retryAfterMs));
@@ -192,7 +211,7 @@ export class AIClient {
    * throwing, so the caller owns the retry policy.
    *
    * @param {string} body
-   * @returns {Promise<{ ok: true, text: string } |
+   * @returns {Promise<{ ok: true, text: string, cutOff: boolean } |
    *   { ok: false, retryable: boolean, error: AIError, retryAfterMs?: number }>}
    */
   async attempt(body) {
@@ -233,7 +252,12 @@ export class AIClient {
           : { ...result, retryAfterMs };
       }
 
-      return { ok: true, text: spec.parse(await response.json()).trim() };
+      const data = await response.json();
+      return {
+        ok: true,
+        text: spec.parse(data).trim(),
+        cutOff: spec.cutOff(data),
+      };
     } catch (error) {
       /** @type {any} */
       const err = error;

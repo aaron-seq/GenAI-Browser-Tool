@@ -9,6 +9,10 @@
 
 import { MAX_DOCUMENT_CHARS, validateDocument } from '../core/document.js';
 
+/** Shown with every reply the provider stopped at its length limit. */
+const CUT_OFF_NOTICE =
+  'This reply was cut off. The AI reached its length limit, so the end is missing.';
+
 class PopupInterface {
   constructor() {
     /** @type {any} */
@@ -279,7 +283,7 @@ class PopupInterface {
       : [];
     for (const exchange of conversations) {
       this.addChatMessage('user', exchange.question);
-      this.addChatMessage('assistant', exchange.answer);
+      this.addChatMessage('assistant', exchange.answer, exchange.cutOff);
       this.addChatSources(exchange.sources || []);
       this.conversationHistory.push(
         { role: 'user', content: exchange.question },
@@ -390,6 +394,7 @@ class PopupInterface {
       'summary-confidence',
       `${cached ? 'Saved summary · ' : ''}${describeCoverage(data)}`
     );
+    setText('summary-cut-off', data.cutOff ? CUT_OFF_NOTICE : '');
     show('summary-results');
     hide('summary-empty');
     if (data.historyWarning) {
@@ -425,7 +430,11 @@ class PopupInterface {
         return;
       }
 
-      this.addChatMessage('assistant', response.data.answer);
+      this.addChatMessage(
+        'assistant',
+        response.data.answer,
+        response.data.cutOff
+      );
       this.addChatSources(response.data.sources || [], response.data.retrieval);
       if (response.data.historyWarning) {
         setText('chat-memory-status', response.data.historyWarning);
@@ -474,6 +483,10 @@ class PopupInterface {
         'translation-confidence',
         response.data.truncated ? 'Truncated' : ''
       );
+      setText(
+        'translation-cut-off',
+        response.data.cutOff ? CUT_OFF_NOTICE : ''
+      );
       show('translation-results');
     });
   }
@@ -519,6 +532,7 @@ class PopupInterface {
       } else {
         target.innerHTML = renderMarkdown(response.data.text);
       }
+      if (response.data.cutOff) target.appendChild(cutOffNote());
       if (response.data.truncated) {
         const notice = document.createElement('p');
         notice.className = 'coverage-note';
@@ -681,8 +695,8 @@ class PopupInterface {
     }
   }
 
-  /** @param {string} role @param {string} content */
-  addChatMessage(role, content) {
+  /** @param {string} role @param {string} content @param {boolean} [cutOff] */
+  addChatMessage(role, content, cutOff = false) {
     const history = document.getElementById('chat-history');
     if (!history) return;
 
@@ -696,6 +710,7 @@ class PopupInterface {
     const body = document.createElement('div');
     body.className = 'message-content';
     body.innerHTML = renderMarkdown(content);
+    if (cutOff) body.appendChild(cutOffNote());
 
     message.append(avatar, body);
     history.appendChild(message);
@@ -847,6 +862,14 @@ function hide(id) {
   if (el) el.style.display = 'none';
 }
 
+/** @returns {HTMLParagraphElement} */
+function cutOffNote() {
+  const note = document.createElement('p');
+  note.className = 'cut-off-note';
+  note.textContent = CUT_OFF_NOTICE;
+  return note;
+}
+
 /** @param {string} text @returns {string} */
 export function escapeHtml(text) {
   return String(text)
@@ -879,23 +902,36 @@ export function renderMarkdown(text) {
  * A summary of a 200,000-character page that silently used the first 24,000 is
  * indistinguishable from a complete one, so coverage is always stated.
  *
- * @param {{ sections?: number, droppedChars?: number }} data
+ * "Whole page" is claimed only when no reply behind the summary was cut off.
+ *
+ * @param {{ sections?: number, droppedChars?: number, cutOff?: boolean, sectionsCutOff?: number }} data
  * @returns {string}
  */
 export function describeCoverage(data) {
   const sections = data.sections || 1;
   const dropped = data.droppedChars || 0;
+  const sectionsCutOff = data.sectionsCutOff || 0;
+  const complete = !data.cutOff && !sectionsCutOff;
+  const parts = [];
 
   if (dropped > 0) {
-    return (
+    parts.push(
       `Very long page — summarized the first ${sections} sections, ` +
-      `${dropped.toLocaleString()} characters not included`
+        `${dropped.toLocaleString()} characters not included`
     );
+  } else if (sections > 1) {
+    parts.push(
+      `${complete ? 'Whole page, summarized' : 'Summarized'} across ${sections} sections`
+    );
+  } else if (complete) {
+    parts.push('Whole page');
   }
-  if (sections > 1) {
-    return `Whole page, summarized across ${sections} sections`;
-  }
-  return 'Whole page';
+  if (sectionsCutOff)
+    parts.push(
+      `AI notes cut off for ${sectionsCutOff} of ${sections} sections, so some points may be missing`
+    );
+  if (data.cutOff) parts.push('Cut off');
+  return parts.join(' · ');
 }
 
 /** @param {string} text @returns {number} */

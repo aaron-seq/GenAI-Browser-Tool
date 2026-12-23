@@ -738,6 +738,18 @@ pre {
   color: var(--muted);
   margin-top: 9px;
 }
+.cut-off-note {
+  margin-top: 12px;
+  padding: 8px 12px;
+  border-left: 3px solid var(--warning);
+  background: var(--subtle);
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--ink);
+}
+.cut-off-note:empty {
+  display: none;
+}
 .translation-controls {
   padding: 20px;
   background: var(--subtle);

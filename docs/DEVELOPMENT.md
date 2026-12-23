@@ -68,6 +68,11 @@ the [router](../background.js) rejects unknown actions.
 | `GET_HISTORY`                                                     | Saved summaries and conversations                                                                          |
 | `EXPORT_USER_DATA`                                                | Schema-v2 settings/history object, excluding API keys                                                      |
 
+Every AI result carries `cutOff`: the provider stopped the reply at a length
+limit, so its end is missing. `truncated` is separate and means the page text sent
+was shortened. Summaries also carry `sectionsCutOff`, the number of long-page
+sections whose notes were cut off. A new provider must implement `cutOff`.
+
 Success: `{ success: true, data, requestId, processingTime }`.
 Failure: `{ success: false, error, errorCode, requestId, processingTime }`.
 Popup messages have no `sender.tab`, so send an explicit tab ID.
@@ -109,6 +114,8 @@ Summary keys include `summary-v1`, document identity, provider, model, style,
 and length. Bump the version when summary prompt meaning changes. Save history
 off disables saves, cache reuse, and restoration; it does not delete records.
 The worker checks the preference again before saving an in-flight result.
+Only summaries saved with `cutOff: false` and no cut-off sections are reused;
+others stay in history and are restored with their notice.
 
 Summaries are stored once as `summary`; response `text` is reconstructed.
 History/quota failures leave generated summary/chat output visible with a save

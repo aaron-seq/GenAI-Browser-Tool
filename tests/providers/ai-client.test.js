@@ -92,7 +92,11 @@ describe('AIClient', () => {
         apiKey: 'sk-ant-test',
       });
 
-      const text = await client.complete('system prompt', 'user prompt', 500);
+      const { text } = await client.complete(
+        'system prompt',
+        'user prompt',
+        500
+      );
 
       expect(text).toBe('a summary');
       const [url, init] = global.fetch.mock.calls[0];
@@ -144,6 +148,41 @@ describe('AIClient', () => {
     });
   });
 
+  describe('replies cut off at a length limit', () => {
+    const withReason = {
+      anthropic: reason => ({ ...ANTHROPIC_OK, stop_reason: reason }),
+      openai: reason => ({
+        choices: [{ ...OPENAI_OK.choices[0], finish_reason: reason }],
+      }),
+      gemini: reason => ({
+        candidates: [{ ...GEMINI_OK.candidates[0], finishReason: reason }],
+      }),
+    };
+
+    it.each([
+      ['anthropic', 'max_tokens', true],
+      ['anthropic', 'model_context_window_exceeded', true],
+      ['anthropic', 'end_turn', false],
+      ['openai', 'length', true],
+      ['openai', 'stop', false],
+      ['gemini', 'MAX_TOKENS', true],
+      ['gemini', 'CONTINUATION', true],
+      ['gemini', 'STOP', false],
+      // A provider that gives no reason has not said the reply is incomplete.
+      ['anthropic', undefined, false],
+      ['openai', undefined, false],
+      ['gemini', undefined, false],
+    ])('%s, %s: cutOff is %s', async (provider, reason, cutOff) => {
+      global.fetch.mockResolvedValue(
+        mockResponse(withReason[provider](reason))
+      );
+
+      await expect(
+        fastClient({ provider }).complete('s', 'u')
+      ).resolves.toEqual({ text: 'a summary', cutOff });
+    });
+  });
+
   describe('retrying transient failures', () => {
     // Chunked summarization turns one request into up to nine. Without retries a
     // single transient 429 discards every section that already succeeded.
@@ -157,7 +196,7 @@ describe('AIClient', () => {
         )
         .mockResolvedValueOnce(mockResponse(ANTHROPIC_OK));
 
-      const text = await fastClient().complete('s', 'u');
+      const { text } = await fastClient().complete('s', 'u');
 
       expect(text).toBe('a summary');
       expect(global.fetch).toHaveBeenCalledTimes(2);
@@ -168,7 +207,9 @@ describe('AIClient', () => {
         .mockResolvedValueOnce(mockResponse({}, { ok: false, status: 529 }))
         .mockResolvedValueOnce(mockResponse(ANTHROPIC_OK));
 
-      await expect(fastClient().complete('s', 'u')).resolves.toBe('a summary');
+      await expect(fastClient().complete('s', 'u')).resolves.toMatchObject({
+        text: 'a summary',
+      });
     });
 
     it('retries a network blip', async () => {
@@ -176,7 +217,9 @@ describe('AIClient', () => {
         .mockRejectedValueOnce(new TypeError('Failed to fetch'))
         .mockResolvedValueOnce(mockResponse(ANTHROPIC_OK));
 
-      await expect(fastClient().complete('s', 'u')).resolves.toBe('a summary');
+      await expect(fastClient().complete('s', 'u')).resolves.toMatchObject({
+        text: 'a summary',
+      });
     });
 
     it('gives up after maxRetries and reports the last error', async () => {

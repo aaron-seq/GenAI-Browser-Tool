@@ -314,7 +314,8 @@ class BackgroundService {
    *
    * @param {string} task
    * @param {any} payload  Must carry `content` — the text to analyse.
-   * @returns {Promise<{ text: string, provider: string, model: string, truncated: boolean }>}
+   * @returns {Promise<{ text: string, provider: string, model: string, truncated: boolean, cutOff: boolean }>}
+   *   `truncated` is about the page text going in, `cutOff` about the reply.
    */
   async runTask(task, payload) {
     const content = (payload.content || '').trim();
@@ -332,7 +333,7 @@ class BackgroundService {
       text: content,
       context: content,
     });
-    const text = await client.complete(
+    const { text, cutOff } = await client.complete(
       prompt.system,
       prompt.user,
       prompt.maxTokens
@@ -340,6 +341,7 @@ class BackgroundService {
 
     return {
       text,
+      cutOff,
       provider: client.provider,
       model: client.model,
       truncated: wasTruncated(content),
@@ -378,8 +380,15 @@ class BackgroundService {
     ]);
     if (settings.features.saveHistory) {
       const history = await this.storageService.getAnalysisHistory();
+      // Reuse only a summary known to be finished. A cut-off one stays in
+      // history, marked, but asking again must be able to replace it. Entries
+      // saved before `cutOff` existed cannot be told apart, so they are not
+      // reused either.
       const saved = history.summaries.find(
-        entry => entry.cacheKey === cacheKey
+        entry =>
+          entry.cacheKey === cacheKey &&
+          entry.cutOff === false &&
+          !entry.sectionsCutOff
       );
       if (saved) return { ...saved, text: saved.summary, cached: true };
     }
@@ -389,10 +398,11 @@ class BackgroundService {
       chunks.length > 1
         ? await this.summarizeInChunks(client, chunks, payload)
         : {
-            text: await this.completeTask(client, 'summary', {
+            ...(await this.completeTask(client, 'summary', {
               ...payload,
               content,
-            }),
+            })),
+            sectionsCutOff: 0,
           };
 
     const summary = {
@@ -402,6 +412,8 @@ class BackgroundService {
       sections: chunks.length,
       droppedChars,
       truncated: droppedChars > 0,
+      cutOff: result.cutOff,
+      sectionsCutOff: result.sectionsCutOff,
       stats: {
         inputLength: content.length,
         outputLength: result.text.length,
@@ -455,10 +467,13 @@ class BackgroundService {
    * provider's own message. A partial summary presented as complete would be
    * worse than an error.
    *
+   * Notes that hit the length limit are still merged, since most of the section
+   * is there, but they are counted so the result does not claim the whole page.
+   *
    * @param {import('./providers/ai-client.js').AIClient} client
    * @param {string[]} chunks
    * @param {any} payload
-   * @returns {Promise<{ text: string }>}
+   * @returns {Promise<{ text: string, cutOff: boolean, sectionsCutOff: number }>}
    */
   async summarizeInChunks(client, chunks, payload) {
     this.logger.info(`Summarizing ${chunks.length} sections`);
@@ -474,15 +489,20 @@ class BackgroundService {
         })
     );
 
-    const text = await this.completeTask(client, 'summary-reduce', {
-      notes: notes.map((note, i) => `Section ${i + 1}:\n${note}`).join('\n\n'),
+    const merged = await this.completeTask(client, 'summary-reduce', {
+      notes: notes
+        .map((note, i) => `Section ${i + 1}:\n${note.text}`)
+        .join('\n\n'),
       total: chunks.length,
       title: payload.title,
       summaryType: payload.summaryType,
       targetLength: payload.targetLength,
     });
 
-    return { text };
+    return {
+      ...merged,
+      sectionsCutOff: notes.filter(note => note.cutOff).length,
+    };
   }
 
   /**
@@ -491,7 +511,7 @@ class BackgroundService {
    * @param {import('./providers/ai-client.js').AIClient} client
    * @param {string} task
    * @param {any} payload
-   * @returns {Promise<string>}
+   * @returns {Promise<import('./providers/ai-client.js').Completion>}
    */
   completeTask(client, task, payload) {
     const prompt = buildPrompt(task, payload);
@@ -534,6 +554,7 @@ class BackgroundService {
       this.storageService.updateConversationHistory({
         question: payload.question,
         answer: result.text,
+        cutOff: result.cutOff,
         context: context.slice(0, 200),
         documentKey: identity,
         url: payload.url || '',
@@ -748,7 +769,8 @@ class BackgroundService {
 
       if (await this.notificationsEnabled())
         this.notificationManager.showSuccess(
-          entry.title,
+          // In the title, because the body may itself be shortened to fit.
+          result.cutOff ? `${entry.title} (reply cut off)` : entry.title,
           truncateForNotification(result.text)
         );
     } catch (error) {
