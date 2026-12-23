@@ -11,6 +11,7 @@ In the interest of fostering an open and welcoming environment, we as contributo
 Examples of behavior that contributes to creating a positive environment include:
 
 #### Professional Communication
+
 - Using welcoming and inclusive language in all project communications
 - Being respectful of differing viewpoints and experiences
 - Gracefully accepting constructive criticism and feedback
@@ -19,6 +20,7 @@ Examples of behavior that contributes to creating a positive environment include
 - Providing helpful and constructive feedback in code reviews and discussions
 
 #### Technical Collaboration
+
 - Sharing knowledge and expertise openly with team members
 - Documenting code and decisions clearly for future contributors
 - Following established coding standards and best practices
@@ -27,6 +29,7 @@ Examples of behavior that contributes to creating a positive environment include
 - Participating constructively in technical discussions and decision-making
 
 #### Community Engagement
+
 - Welcoming newcomers and helping them get started with the project
 - Mentoring junior developers and new contributors
 - Celebrating team achievements and individual successes
@@ -39,6 +42,7 @@ Examples of behavior that contributes to creating a positive environment include
 Examples of unacceptable behavior by participants include:
 
 #### Harassment and Discrimination
+
 - The use of sexualized language or imagery and unwelcome sexual attention or advances
 - Trolling, insulting/derogatory comments, and personal or political attacks
 - Public or private harassment, including persistent unwelcome contact
@@ -47,6 +51,7 @@ Examples of unacceptable behavior by participants include:
 - Intimidation or threatening behavior toward other community members
 
 #### Professional Misconduct
+
 - Deliberately introducing bugs, security vulnerabilities, or malicious code
 - Plagiarizing code or claiming others' work as your own without attribution
 - Sharing confidential project information or intellectual property without authorization
@@ -55,6 +60,7 @@ Examples of unacceptable behavior by participants include:
 - Misrepresenting qualifications, experience, or contributions to the project
 
 #### Disruptive Behavior
+
 - Engaging in sustained disruption of discussions, meetings, or collaborative work
 - Making threats of violence or engaging in violent behavior
 - Advocating for, or encouraging, any of the above unacceptable behaviors
@@ -66,6 +72,7 @@ Examples of unacceptable behavior by participants include:
 ### Browser Extension Development Standards
 
 **Security and Privacy**
+
 - Always prioritize user privacy and data security in all development decisions
 - Never collect, store, or transmit user data without explicit consent
 - Implement secure coding practices to prevent vulnerabilities
@@ -73,6 +80,7 @@ Examples of unacceptable behavior by participants include:
 - Respect user preferences regarding data handling and AI provider selection
 
 **AI Integration Ethics**
+
 - Ensure transparency about which AI providers are being used
 - Respect rate limits and terms of service for all AI providers
 - Avoid bias in AI model selection and implementation
@@ -80,6 +88,7 @@ Examples of unacceptable behavior by participants include:
 - Maintain ethical standards in AI prompt engineering and response handling
 
 **Open Source Collaboration**
+
 - Respect open source licenses and attribution requirements
 - Contribute improvements back to the community when possible
 - Document significant changes and architectural decisions
@@ -89,6 +98,7 @@ Examples of unacceptable behavior by participants include:
 ### Communication Guidelines
 
 **Technical Discussions**
+
 - Focus on technical merits rather than personal preferences
 - Provide constructive feedback with specific suggestions for improvement
 - Ask clarifying questions when requirements or implementations are unclear
@@ -96,6 +106,7 @@ Examples of unacceptable behavior by participants include:
 - Discuss performance, security, and user experience considerations openly
 
 **Issue Reporting and Feature Requests**
+
 - Provide detailed information when reporting bugs or requesting features
 - Search existing issues before creating new ones to avoid duplicates
 - Use appropriate labels and templates when available
@@ -103,6 +114,7 @@ Examples of unacceptable behavior by participants include:
 - Test proposed solutions when possible before reporting them
 
 **Code Reviews**
+
 - Review code thoroughly but with kindness and respect
 - Focus on code quality, security, performance, and maintainability
 - Explain the reasoning behind your suggestions
@@ -124,12 +136,14 @@ Community leaders and project maintainers are responsible for:
 ### Reporting Process
 
 **How to Report Violations**
+
 - **Email**: aaronsequeira12@gmail.com (for sensitive matters)
 - **GitHub Issues**: For non-sensitive community guideline violations
 - **GitHub Discussions**: For questions about community standards
 - **Private Message**: Direct message to project maintainers
 
 **What to Include in Reports**
+
 - Description of the incident, including date and time if possible
 - Names of individuals involved (if known and comfortable sharing)
 - Any relevant screenshots, links, or documentation
@@ -137,6 +151,7 @@ Community leaders and project maintainers are responsible for:
 - Any additional context that might be helpful for understanding the situation
 
 **Response Timeline**
+
 - Initial acknowledgment: Within 48 hours
 - Investigation completion: Within 1 week for most cases
 - Resolution and follow-up: Within 2 weeks
@@ -146,6 +161,7 @@ Community leaders and project maintainers are responsible for:
 This Code of Conduct applies within all project spaces, and also applies when an individual is officially representing the project or its community in public spaces. Examples include:
 
 **Project Spaces**
+
 - GitHub repositories and all associated features (issues, discussions, wikis, pull requests)
 - Project documentation and websites
 - Communication channels (if established in the future)
@@ -153,6 +169,7 @@ This Code of Conduct applies within all project spaces, and also applies when an
 - Extension store listings and user reviews
 
 **Public Representation**
+
 - Using an official project email address
 - Posting via an official social media account
 - Acting as an appointed representative at online or offline events
@@ -173,6 +190,7 @@ Community leaders will follow these Community Impact Guidelines in determining t
 **Timeline**: Immediate response with follow-up within 24 hours.
 
 **Examples**:
+
 - Inappropriate language in commit messages, comments, or discussions
 - Minor violations of communication guidelines
 - First-time infractions of project standards
@@ -187,6 +205,7 @@ Community leaders will follow these Community Impact Guidelines in determining t
 **Timeline**: Response within 48 hours, with consequences lasting 1-4 weeks depending on severity.
 
 **Examples**:
+
 - Persistent inappropriate behavior after correction
 - Minor harassment or discriminatory comments
 - Violation of technical standards with potential impact on project security or user privacy
@@ -201,6 +220,7 @@ Community leaders will follow these Community Impact Guidelines in determining t
 **Timeline**: Response within 72 hours, with ban duration of 1-6 months depending on severity.
 
 **Examples**:
+
 - Serious harassment, threats, or doxxing
 - Deliberate disruption of project activities or community spaces
 - Repeated violations after warnings
@@ -216,6 +236,7 @@ Community leaders will follow these Community Impact Guidelines in determining t
 **Timeline**: Response within 72 hours, permanent exclusion from all project activities.
 
 **Examples**:
+
 - Severe harassment, threats, or doxxing with intent to harm
 - Repeated serious violations despite previous consequences
 - Sharing confidential user data or proprietary information
@@ -227,6 +248,7 @@ Community leaders will follow these Community Impact Guidelines in determining t
 Any individual subject to enforcement action has the right to appeal the decision:
 
 **Appeal Procedure**
+
 1. Submit appeal via email to aaronsequeira12@gmail.com within 30 days of the enforcement action
 2. Include a detailed explanation of why you believe the action was inappropriate
 3. Provide any additional context or evidence relevant to your case
@@ -234,6 +256,7 @@ Any individual subject to enforcement action has the right to appeal the decisio
 5. Decision is communicated within 1-2 weeks with reasoning
 
 **Appeal Considerations**
+
 - Demonstration of understanding of the violation
 - Evidence of changed behavior or perspective
 - Impact on the community and project
@@ -245,12 +268,14 @@ Any individual subject to enforcement action has the right to appeal the decisio
 ### Support and Assistance
 
 **Technical Mentorship**
+
 - New contributors can request mentorship through GitHub discussions
 - Senior developers are available for technical guidance on browser extension development
 - Regular community Q&A sessions for project-specific questions
 - Documentation and tutorials for getting started with the codebase
 
 **Conflict Resolution**
+
 - Mediation services available for resolving technical or interpersonal conflicts
 - Guidelines for constructive feedback and collaborative development
 - Training resources on effective communication in open source projects
@@ -259,12 +284,14 @@ Any individual subject to enforcement action has the right to appeal the decisio
 ### Community Building Initiatives
 
 **Inclusive Practices**
+
 - Mentorship programs pairing experienced developers with newcomers
 - Recognition programs celebrating positive community contributions
 - Accessibility initiatives to ensure project participation is barrier-free
 - Diversity and inclusion efforts in project leadership and decision-making
 
 **Knowledge Sharing**
+
 - Technical documentation and development guides created by community members
 - Best practices sharing for browser extension development and AI integration
 - Regular updates on project roadmap and architectural decisions
@@ -275,12 +302,14 @@ Any individual subject to enforcement action has the right to appeal the decisio
 ### Privacy and Security Standards
 
 **User Data Protection**
+
 - All community members must respect user privacy and data protection principles
 - Never suggest or implement features that compromise user security
 - Report potential privacy or security issues immediately to maintainers
 - Respect user choices regarding AI provider selection and data processing
 
 **Ethical AI Use**
+
 - Ensure AI integrations respect user autonomy and choice
 - Avoid implementing features that could manipulate or deceive users
 - Maintain transparency about AI processing and data handling
@@ -289,6 +318,7 @@ Any individual subject to enforcement action has the right to appeal the decisio
 ### Store Policy Compliance
 
 **Extension Store Guidelines**
+
 - All contributions must comply with Chrome Web Store, Firefox Add-ons, and other extension store policies
 - Never suggest features that would violate store terms of service
 - Respect intellectual property and trademark guidelines
@@ -309,12 +339,14 @@ This Code of Conduct will be reviewed annually by the project maintainers and co
 ### Training and Education
 
 **Community Education**
+
 - New contributor onboarding includes Code of Conduct orientation
 - Regular reminders and updates about community standards
 - Examples and case studies of positive community interactions
 - Resources for improving communication and collaboration skills in open source development
 
 **Maintainer Training**
+
 - Regular training on conflict resolution and community management
 - Updates on legal and ethical considerations for browser extensions
 - Best practices for handling sensitive reports and appeals
@@ -324,8 +356,9 @@ This Code of Conduct will be reviewed annually by the project maintainers and co
 This Code of Conduct is adapted from the [Contributor Covenant](https://www.contributor-covenant.org), version 2.1, available at https://www.contributor-covenant.org/version/2/1/code_of_conduct.html.
 
 Additional inspiration and browser extension specific guidance derived from:
+
 - Mozilla Add-ons Community Guidelines
-- Chrome Extension Developer Program Policies  
+- Chrome Extension Developer Program Policies
 - Open Source AI Ethics Guidelines
 - W3C Ethical Web Principles
 
@@ -343,7 +376,7 @@ For answers to common questions about this code of conduct, see the FAQ at https
 
 ---
 
-*This Code of Conduct is a living document that evolves with our community and the browser extension development landscape. We encourage all community members to contribute to its continuous improvement through feedback and suggestions.*
+_This Code of Conduct is a living document that evolves with our community and the browser extension development landscape. We encourage all community members to contribute to its continuous improvement through feedback and suggestions._
 
 **Last Updated**: November 2024  
 **Version**: 1.0  

@@ -4,7 +4,7 @@ import {
   escapeHtml,
   countWords,
   readabilityScore,
-  describeCoverage
+  describeCoverage,
 } from '../../scripts/popup-main.js';
 
 describe('popup rendering', () => {
@@ -72,7 +72,9 @@ describe('popup rendering', () => {
     // A summary of a huge page that silently used only the first slice is
     // indistinguishable from a complete one, so coverage is always stated.
     it('says the whole page for a single-request summary', () => {
-      expect(describeCoverage({ sections: 1, droppedChars: 0 })).toBe('Whole page');
+      expect(describeCoverage({ sections: 1, droppedChars: 0 })).toBe(
+        'Whole page'
+      );
       expect(describeCoverage({})).toBe('Whole page');
     });
 
@@ -94,8 +96,8 @@ describe('popup rendering', () => {
       const simple = readabilityScore('The cat sat. The dog ran. It was fun.');
       const dense = readabilityScore(
         'Notwithstanding the aforementioned considerations, the epistemological ' +
-        'ramifications of institutionalized bureaucratic superintendence remain ' +
-        'fundamentally indeterminate.'
+          'ramifications of institutionalized bureaucratic superintendence remain ' +
+          'fundamentally indeterminate.'
       );
 
       expect(simple.score).toBeGreaterThan(dense.score);
@@ -110,7 +112,9 @@ describe('popup rendering', () => {
     });
 
     it('labels the score', () => {
-      expect(readabilityScore('The cat sat. The dog ran.').level).toEqual(expect.any(String));
+      expect(readabilityScore('The cat sat. The dog ran.').level).toEqual(
+        expect.any(String)
+      );
     });
   });
 });

@@ -40,6 +40,10 @@ current release count. Added tests used real temporary Git histories and worker
 listeners for menu/command/lifecycle/alarm/extraction branches.
 Run current checks from [local validation](DEVELOPMENT.md#local-validation).
 
+> Update, 21 December 2026: the zero-vulnerability audit above is historical.
+> Later advisories affected the locked dev tools; see
+> [#54](https://github.com/aaron-seq/GenAI-Browser-Tool/issues/54).
+
 ## Dependency decisions
 
 Compatible transitive updates retained licenses, added no runtime dependency,

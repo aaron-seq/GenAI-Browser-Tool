@@ -130,7 +130,7 @@ Use Node >=20.19 and npm >=10.
 
 ```bash
 npm ci
-npm run verify
+npm run verify          # lint, format check, types, unit tests
 npm run test:coverage
 npx playwright install chromium
 npm run test:e2e
