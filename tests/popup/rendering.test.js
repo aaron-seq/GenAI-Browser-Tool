@@ -89,6 +89,22 @@ describe('popup rendering', () => {
       expect(text).toMatch(/not included/);
       expect(text).toContain('51,000');
     });
+
+    it('does not claim the whole page when the summary was cut off', () => {
+      expect(describeCoverage({ sections: 1, cutOff: true })).toBe('Cut off');
+      expect(describeCoverage({ sections: 4, cutOff: true })).toBe(
+        'Summarized across 4 sections · Cut off'
+      );
+      expect(
+        describeCoverage({ sections: 8, droppedChars: 51000, cutOff: true })
+      ).toMatch(/51,000 characters not included · Cut off$/);
+    });
+
+    it('says how many sections had their notes cut off', () => {
+      const text = describeCoverage({ sections: 4, sectionsCutOff: 2 });
+      expect(text).not.toContain('Whole page');
+      expect(text).toContain('cut off for 2 of 4 sections');
+    });
   });
 
   describe('readabilityScore', () => {

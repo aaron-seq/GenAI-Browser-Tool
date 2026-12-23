@@ -37,6 +37,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the lockfile's root version to match the existing 5.2.0 package and manifest.
 - Corrected stale developer documentation describing removed providers, message
   actions, and encrypted API-key storage.
+- Say when an AI reply was cut off at the provider's length limit: in summaries,
+  chat, translations, every analysis, and notice titles, including results
+  restored from history. Long-page coverage counts sections whose notes were cut
+  off. Generate asks again instead of reusing a cut-off summary, or one saved
+  before this was recorded.
 
 ### Added
 
