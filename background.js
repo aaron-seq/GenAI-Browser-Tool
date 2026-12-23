@@ -79,8 +79,32 @@ class BackgroundService {
     this.documentIndexes = new Map();
     this.menuUpdates = Promise.resolve();
 
+    this.restrictStorageAccess();
     this.registerListeners();
     this.initialize();
+  }
+
+  /**
+   * Settings, including API keys, and history must be readable only by the
+   * extension's own pages and this worker. Content scripts can read
+   * `storage.sync` and `storage.local` by default, so limit both on every
+   * worker start. Not awaited: a failure is logged and startup continues.
+   */
+  restrictStorageAccess() {
+    for (const name of /** @type {const} */ (['sync', 'local'])) {
+      Promise.resolve()
+        .then(() =>
+          chrome.storage[name].setAccessLevel({
+            accessLevel: 'TRUSTED_CONTEXTS',
+          })
+        )
+        .catch(error =>
+          this.logger.error(
+            `Storage access level (${name}) could not be set`,
+            error?.message
+          )
+        );
+    }
   }
 
   async initialize() {
@@ -101,6 +125,9 @@ class BackgroundService {
    */
   registerListeners() {
     chrome.runtime.onInstalled.addListener(this.handleInstalled.bind(this));
+    // Wakes the worker when the browser starts, so storage access is limited
+    // before any page has a chance to run.
+    chrome.runtime.onStartup.addListener(() => {});
     chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       this.handleMessage(message, sender, sendResponse);
       return true; // async sendResponse
@@ -226,8 +253,12 @@ class BackgroundService {
         // Reading only `sender.tab.id` made every popup-initiated extraction fail.
         return this.extractPageContent(payload.tabId ?? sender.tab?.id);
 
-      case 'GET_USER_PREFERENCES':
-        return this.configManager.getUserPreferences();
+      case 'GET_USER_PREFERENCES': {
+        // No page needs the keys back; the options page reads storage itself.
+        const { apiKeys: _apiKeys, ...settings } =
+          await this.configManager.getUserPreferences();
+        return settings;
+      }
 
       case 'UPDATE_USER_PREFERENCES':
         return this.configManager.updateUserPreferences(payload);
@@ -628,7 +659,7 @@ class BackgroundService {
       .then(async () => {
         const settings = await this.configManager.getUserPreferences();
         await new Promise((resolve, reject) => {
-          // Promise-based removal is Chrome 123+; the extension supports 116+.
+          // The callback form reports failures through chrome.runtime.lastError.
           chrome.contextMenus.removeAll(() => {
             const error = chrome.runtime.lastError;
             if (error) reject(new Error(error.message));

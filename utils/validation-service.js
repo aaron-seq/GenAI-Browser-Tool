@@ -26,14 +26,41 @@
 export const MAX_QUESTION_CHARS = 1000;
 
 /**
- * Accept a `chrome.runtime` message only if it is well formed and came from
- * this extension.
+ * True only for a sender that is one of this extension's own pages: the
+ * popup, the workspace tab or the options page.
  *
- * `externally_connectable` is not declared in the manifest, so Chrome should
- * never deliver a message from a web page or another extension. The sender-id
- * check is defence in depth against that assumption changing, not the primary
- * boundary. Unknown `actionType` values are rejected by the router's `default`
- * case before any work happens, so this does not duplicate that list.
+ * Content scripts share the extension's id, so `sender.id` alone cannot tell
+ * them apart, and the options page and workspace run in ordinary tabs, so
+ * `sender.tab` cannot either. The browser-supplied `sender.url` (and
+ * `sender.origin`, when present) must be on the extension's own origin. The
+ * prefix ends in "/" so a look-alike id such as `<id>-other` does not match.
+ *
+ * @param {any} sender
+ * @returns {boolean}
+ */
+export function isExtensionPageSender(sender) {
+  const runtime = globalThis.chrome?.runtime;
+  const ownId = runtime?.id;
+  if (!ownId || typeof runtime.getURL !== 'function') return false;
+  if (!sender || sender.id !== ownId) return false;
+
+  const base = runtime.getURL('');
+  if (typeof sender.url !== 'string' || !sender.url.startsWith(base))
+    return false;
+  if (sender.origin !== undefined && `${sender.origin}/` !== base) return false;
+  return true;
+}
+
+/**
+ * Accept a `chrome.runtime` message only if it is well formed and came from
+ * one of this extension's own pages. Fails closed when the extension's
+ * identity is unavailable.
+ *
+ * `externally_connectable` is not declared, so web pages and other
+ * extensions cannot message the worker. Content scripts can, which is why
+ * the sender's page must be checked as well as its id. Unknown `actionType`
+ * values are rejected by the router's `default` case before any work happens,
+ * so this does not duplicate that list.
  *
  * @param {any} message
  * @param {any} sender
@@ -41,11 +68,9 @@ export const MAX_QUESTION_CHARS = 1000;
  */
 export function validateMessage(message, sender) {
   if (!message || typeof message !== 'object') return false;
-  if (typeof message.actionType !== 'string' || message.actionType.length === 0) return false;
-  if (!sender) return false;
-
-  const ownId = globalThis.chrome?.runtime?.id;
-  return !ownId || sender.id === ownId;
+  if (typeof message.actionType !== 'string' || message.actionType.length === 0)
+    return false;
+  return isExtensionPageSender(sender);
 }
 
 /**

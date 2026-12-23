@@ -1,7 +1,7 @@
 # GenAI Browser Tool
 
 Read a page, ask questions with source passages, and turn it into a study guide
-or quiz. This Chrome 116+ extension uses the AI provider and key you choose.
+or quiz. This Chrome 140+ extension uses the AI provider and key you choose.
 Page text goes directly to that provider; there is no application server or telemetry.
 
 ![Learning workspace with a question and its source passage](docs/product/images/learning-workspace.png)

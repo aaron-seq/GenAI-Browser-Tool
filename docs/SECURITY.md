@@ -42,7 +42,8 @@ or stylesheets. Provider hosts are explicitly declared in `host_permissions`.
 ### Input validation
 
 [Message validation](../utils/validation-service.js) requires an object,
-nonempty `actionType`, and this extension's sender ID. The worker rejects unknown
+nonempty `actionType`, and a sender that is one of this extension's own pages,
+checked by its URL and origin. The worker rejects unknown
 actions. Documents are capped at 2,000,000 characters; questions at 1,000.
 The question cap bounds spend, not security.
 
@@ -65,8 +66,16 @@ use the first 24,000 characters. These bounds limit input, not model reliability
 ### API key handling
 
 Keys live in `chrome.storage.sync.user_preferences.apiKeys`.
-**They are not encrypted at the API level** and sync with the browser profile;
-extension-context code and people with profile access can read them.
+**They are not encrypted at the API level** and sync with the browser profile.
+At every worker start the extension limits `storage.sync` and `storage.local`
+to trusted extension contexts, so the content script it runs on web pages
+cannot read them. Chrome applies this limit to sync and local storage from
+version 140, which is why the extension requires Chrome 140 or later. The worker answers messages only from the extension's own
+pages (popup, workspace and options), checked by the sender's URL and origin.
+`GET_USER_PREFERENCES` does not return keys; settings updates from the options
+page still return the saved object, keys included, to that page. If the browser
+refuses the access-level change, the worker logs an error and keeps running. The extension's own pages and
+people with access to the browser profile can still read the keys.
 Only the selected provider's key is sent, in an HTTPS header to its matching host,
 never in a URL. [Client tests](../tests/providers/ai-client.test.js) cover key
 redaction in errors. Keys are excluded from exports and logs.

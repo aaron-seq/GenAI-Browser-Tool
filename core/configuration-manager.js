@@ -19,9 +19,9 @@ const STORAGE_KEY = 'user_preferences';
 
 /**
  * API keys live in `chrome.storage.sync`, which syncs to the user's Google
- * account and is readable by anything running in the extension's own context.
- * That is the same trust boundary as the extension itself, but it is not a
- * secret store — documented in docs/SECURITY.md.
+ * account. The worker limits storage to trusted extension contexts at startup,
+ * so content scripts cannot read it; extension pages and the worker can. It is
+ * not an encrypted secret store — documented in docs/SECURITY.md.
  */
 export class ConfigurationManager {
   constructor() {

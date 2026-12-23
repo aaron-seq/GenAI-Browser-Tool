@@ -24,6 +24,12 @@ const CLAUDE_REPLY = okResponse({
 });
 
 /** Preferences with a working Anthropic key. */
+const EXTENSION_ORIGIN = 'chrome-extension://mock-extension-id';
+const POPUP_SENDER = {
+  id: 'mock-extension-id',
+  url: `${EXTENSION_ORIGIN}/popup.html`,
+};
+
 const CONFIGURED = {
   user_preferences: {
     initialized: true,
@@ -51,7 +57,7 @@ function dispatch(actionType, payload, timeout = 1000) {
   const sendResponse = vi.fn();
   handler(
     { actionType, requestId: 'req-1', payload },
-    { id: 'mock-extension-id' },
+    POPUP_SENDER,
     sendResponse
   );
   return vi.waitFor(
@@ -344,7 +350,7 @@ describe('Extension workflow', () => {
       });
     }
 
-    const self = { id: 'mock-extension-id' };
+    const self = POPUP_SENDER;
 
     it.each([
       ['a null message', null, self],
@@ -378,9 +384,14 @@ describe('Extension workflow', () => {
         data: { mainText: 'Sender page' },
       });
 
+      // The workspace is an extension page that runs in its own tab.
       const response = await dispatchRaw(
         { actionType: 'EXTRACT_PAGE_CONTENT' },
-        { ...self, tab: { id: 7 } }
+        {
+          ...self,
+          url: `${EXTENSION_ORIGIN}/popup.html?workspace=1`,
+          tab: { id: 7 },
+        }
       );
 
       expect(response).toMatchObject({
@@ -390,6 +401,99 @@ describe('Extension workflow', () => {
       expect(chrome.tabs.sendMessage).toHaveBeenCalledWith(7, {
         action: 'extractContent',
       });
+    });
+  });
+
+  describe('extension page boundary', () => {
+    const ACTIONS = [
+      'GENERATE_CONTENT_SUMMARY',
+      'ANSWER_CONTEXTUAL_QUESTION',
+      'TRANSLATE_CONTENT',
+      'ANALYZE_SENTIMENT',
+      'EXTRACT_KEY_INSIGHTS',
+      'GENERATE_SMART_TAGS',
+      'EXTRACT_ENTITIES',
+      'EXTRACT_PAGE_CONTENT',
+      'GET_USER_PREFERENCES',
+      'UPDATE_USER_PREFERENCES',
+      'RESET_USER_PREFERENCES',
+      'GET_PROVIDER_STATUS',
+      'TEST_PROVIDER_CONNECTION',
+      'GET_HISTORY',
+      'GET_DOCUMENT_HISTORY',
+      'CLEAR_DOCUMENT_CHAT',
+      'EXPORT_USER_DATA',
+    ];
+    const PAGE_SENDER = {
+      id: 'mock-extension-id',
+      url: 'https://example.com/article',
+      origin: 'https://example.com',
+      tab: { id: 7, url: 'https://example.com/article' },
+    };
+
+    it.each(ACTIONS)(
+      'refuses %s from a script running on a web page',
+      async actionType => {
+        const handler = chrome.runtime.onMessage.addListener.mock.calls[0][0];
+        const sendResponse = vi.fn();
+        handler(
+          {
+            actionType,
+            payload: { text: 'Page text', question: 'Why?', tabId: 7 },
+          },
+          PAGE_SENDER,
+          sendResponse
+        );
+        await vi.waitFor(() => expect(sendResponse).toHaveBeenCalled());
+
+        expect(sendResponse.mock.calls[0][0]).toMatchObject({
+          success: false,
+          errorCode: 'INVALID_MESSAGE',
+        });
+        expect(global.fetch).not.toHaveBeenCalled();
+        expect(chrome.storage.sync.set).not.toHaveBeenCalled();
+        expect(chrome.storage.local.set).not.toHaveBeenCalled();
+        expect(chrome.tabs.sendMessage).not.toHaveBeenCalled();
+      }
+    );
+
+    it('returns settings to extension pages without API keys', async () => {
+      const response = await dispatch('GET_USER_PREFERENCES', {});
+
+      expect(response.success).toBe(true);
+      expect(response.data).not.toHaveProperty('apiKeys');
+      expect(JSON.stringify(response)).not.toContain('sk-ant-test');
+      expect(response.data.preferredProvider).toBe('anthropic');
+    });
+
+    it('limits both storage areas to trusted extension contexts at startup', () => {
+      expect(chrome.storage.sync.setAccessLevel).toHaveBeenCalledWith({
+        accessLevel: 'TRUSTED_CONTEXTS',
+      });
+      expect(chrome.storage.local.setAccessLevel).toHaveBeenCalledWith({
+        accessLevel: 'TRUSTED_CONTEXTS',
+      });
+      expect(chrome.runtime.onStartup.addListener).toHaveBeenCalled();
+    });
+
+    it('keeps running and logs when the browser refuses the access level', async () => {
+      vi.resetModules();
+      vi.clearAllMocks();
+      chrome.storage.sync.setAccessLevel.mockRejectedValueOnce(
+        new Error('not supported')
+      );
+      const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+      await import('../../background.js');
+
+      await vi.waitFor(() =>
+        expect(
+          errorSpy.mock.calls.some(call =>
+            call.join(' ').includes('Storage access level (sync)')
+          )
+        ).toBe(true)
+      );
+      expect(chrome.runtime.onMessage.addListener).toHaveBeenCalled();
+      errorSpy.mockRestore();
     });
   });
 
@@ -486,7 +590,7 @@ describe('Extension workflow', () => {
     it('rejects a message with no actionType', async () => {
       const handler = chrome.runtime.onMessage.addListener.mock.calls[0][0];
       const sendResponse = vi.fn();
-      handler({ payload: {} }, { id: 'mock-extension-id' }, sendResponse);
+      handler({ payload: {} }, POPUP_SENDER, sendResponse);
 
       await vi.waitFor(() => expect(sendResponse).toHaveBeenCalled());
       expect(sendResponse.mock.calls[0][0]).toMatchObject({ success: false });

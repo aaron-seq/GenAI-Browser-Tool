@@ -48,7 +48,8 @@ a missing key is an error, with no scoring or automatic provider fallback.
 Extension pages send `{ actionType, requestId, payload }` through
 `chrome.runtime.sendMessage`. The optional request ID is echoed.
 [Validation](../utils/validation-service.js) requires an object, a nonempty action,
-and this extension's sender ID; the [router](../background.js) rejects unknown actions.
+and a sender that is one of this extension's own pages (checked by URL and origin);
+the [router](../background.js) rejects unknown actions.
 
 | Action                                                            | Input / result                                                                                             |
 | ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
