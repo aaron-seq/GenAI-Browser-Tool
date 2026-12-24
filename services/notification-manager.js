@@ -2,8 +2,9 @@
  * @file services/notification-manager.js
  * @description Desktop notifications for background actions.
  *
- * `iconUrl` must resolve to a packaged file — the previous 'icon.png' did not
- * exist in the extension, so Chrome silently dropped every notification.
+ * `iconUrl` must resolve to a packaged file that decodes as an image. Chrome
+ * loads it before showing anything and rejects the whole notification if it
+ * cannot; `tests/assets/icons.test.js` decodes the file named here.
  */
 
 const ICON_PATH = 'assets/icons/icon-128.png';
